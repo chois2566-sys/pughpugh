@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>형사소송법 변호사 시뮬레이션</title>
+    <!-- Tailwind CSS CDN 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 커스텀 스타일 및 폰트 설정 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f7f9fb; /* 은은한 배경 */
+        }
+        /* 스크롤바 커스터마이징 (선택 사항) */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #a3b18a;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #e9ecef;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- 메인 컨테이너 -->
+    <div id="app" class="flex flex-col flex-grow w-full max-w-7xl mx-auto p-4 md:p-8">
+
+        <!-- 헤더 / 제목 -->
+        <header class="bg-white shadow-lg rounded-xl p-4 mb-6 md:p-6">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800 text-center">형사소송법 변호 시뮬레이션 ⚖️</h1>
+            <p class="text-center text-gray-600 mt-1 md:text-lg">실제 법적 사례 분석을 통한 문제 해결 능력 향상</p>
+        </header>
+
+        <!-- 게임 / 학습 콘텐츠 영역 -->
+        <main class="flex-grow grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- 좌측: 사례 시나리오 및 질문 -->
+            <section id="case-section" class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg flex flex-col custom-scrollbar overflow-y-auto">
+                <div id="game-start-view" class="flex flex-col items-center justify-center min-h-[400px]">
+                    <h2 class="text-2xl font-bold text-gray-700 mb-4">학습 게임 시작</h2>
+                    <p class="text-center text-gray-500 mb-8">당신은 이제 변호사가 되어 중요한 형사 사건을 맡게 됩니다. 주어진 정보를 분석하고, 가장 적절한 법적 조치를 선택하세요.</p>
+                    <button onclick="startGame()" class="px-8 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-300 transform hover:scale-105">
+                        첫 번째 사건 시작하기 (변호 의뢰)
+                    </button>
+                </div>
+                
+                <div id="case-view" class="hidden">
+                    <h2 class="text-2xl font-bold text-indigo-700 mb-4 border-b pb-2">사건 개요 - <span id="case-title"></span></h2>
+                    
+                    <div class="space-y-4 text-gray-700 mb-6">
+                        <div class="p-3 bg-indigo-50 rounded-lg border border-indigo-200">
+                            <h3 class="font-bold text-lg mb-1 text-indigo-600">사건의 기본 정보</h3>
+                            <p id="case-basic-info" class="text-sm"></p>
+                        </div>
+                        <div class="p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                            <h3 class="font-bold text-lg mb-1 text-yellow-700">자세한 배경 정보 (자료 수집 결과)</h3>
+                            <p id="case-background" class="text-sm"></p>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                            <h3 class="font-bold text-lg mb-1 text-gray-600">핵심 시나리오 (법적 추론 시작점)</h3>
+                            <p id="case-scenario" class="text-sm italic"></p>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-700 text-white p-4 rounded-lg shadow-md mb-6">
+                        <h3 class="text-xl font-bold mb-3">법적 문제 제기 및 조치 선택</h3>
+                        <p id="case-question" class="text-lg font-medium mb-4"></p>
+                        
+                        <!-- 선택지 영역 -->
+                        <div id="options-container" class="space-y-3">
+                            <!-- 선택지 버튼이 여기에 삽입됩니다 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 피드백 및 해설 영역 (선택 후 표시) -->
+                <div id="feedback-view" class="hidden mt-6 pt-4 border-t-2 border-green-500">
+                    <h2 class="text-2xl font-bold text-green-700 mb-4">⚖️ 판결 및 학습 해설</h2>
+                    <div id="result-message" class="text-xl font-semibold mb-4 p-4 rounded-lg"></div>
+                    
+                    <div class="space-y-4">
+                        <div class="p-4 bg-gray-100 rounded-lg">
+                            <h3 class="font-bold text-xl text-gray-800 border-b pb-1 mb-2">관련 법 조항</h3>
+                            <ul id="provisions-list" class="list-disc list-inside text-sm text-gray-600 space-y-1">
+                                <!-- 법 조항이 여기에 삽입됩니다 -->
+                            </ul>
+                        </div>
+                        
+                        <div class="p-4 bg-green-50 rounded-lg border border-green-200">
+                            <h3 class="font-bold text-xl text-green-800 border-b pb-1 mb-2">법적 해석 및 사례 해설</h3>
+                            <p id="case-interpretation" class="text-base"></p>
+                        </div>
+
+                        <div class="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                            <h3 class="font-bold text-xl text-yellow-800 border-b pb-1 mb-2">예상되는 재판 결과</h3>
+                            <p id="case-expected-result" class="text-base"></p>
+                        </div>
+                    </div>
+
+                    <button onclick="nextCase()" class="mt-6 px-6 py-2 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition duration-300">
+                        다음 챌린지로 이동
+                    </button>
+                </div>
+            </section>
+
+            <!-- 우측: 핵심 개념 및 피드백 시스템 -->
+            <aside class="lg:col-span-1 space-y-6">
+                
+                <!-- 개념 이해력 높일 기능 -->
+                <div class="bg-white p-5 rounded-xl shadow-lg border-l-4 border-red-500">
+                    <h2 class="text-xl font-bold text-red-700 mb-3 flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13M12 4.253c-1.38 0-2.73.725-3.485 1.947S7 9.873 7 12s1.47 4.195 2.515 5.467c.755 1.222 2.105 1.947 3.485 1.947h.001zM19 12h-7M5 12h7"></path></svg>
+                        핵심 개념 노트 (Concept)
+                    </h2>
+                    <p id="concept-title" class="text-lg font-semibold text-gray-700 mb-2"></p>
+                    <p id="concept-description" class="text-sm text-gray-600 italic">사건을 시작하면 관련 개념이 여기에 표시됩니다.</p>
+                    <button id="show-concept-btn" onclick="showConcept()" class="hidden mt-3 px-4 py-2 text-sm bg-red-100 text-red-700 rounded-full hover:bg-red-200 transition duration-150">
+                        개념 자세히 보기
+                    </button>
+                </div>
+
+                <!-- 학습자 맞춤 피드백 시스템 (시뮬레이션) -->
+                <div class="bg-white p-5 rounded-xl shadow-lg border-l-4 border-yellow-500">
+                    <h2 class="text-xl font-bold text-yellow-700 mb-3 flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        나의 학습 진행 상황
+                    </h2>
+                    <p class="text-sm text-gray-600 mb-3">변호사님의 성과를 기록하고 맞춤 피드백을 제공합니다.</p>
+                    <div id="progress-container" class="space-y-2">
+                        <p id="progress-status" class="text-base font-medium text-gray-800">진행 중인 사건 수: <span id="current-case-index" class="font-bold text-indigo-600">0</span></p>
+                        <p id="correct-count" class="text-base font-medium text-gray-800">총 해결 성공: <span id="success-count" class="font-bold text-green-600">0</span>건</p>
+                        <p id="feedback-message" class="text-sm italic text-red-500 mt-2">다음 사건을 해결하면 맞춤 피드백이 업데이트됩니다.</p>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- 개념 자세히 보기 Modal (커스텀 Alert 대체) -->
+        <div id="concept-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden items-center justify-center p-4 z-50">
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-2xl max-w-lg w-full transform transition-all duration-300 scale-100">
+                <h3 id="modal-concept-title" class="text-2xl font-bold text-red-600 mb-4 border-b pb-2"></h3>
+                <p id="modal-concept-description" class="text-gray-700 whitespace-pre-wrap leading-relaxed"></p>
+                <button onclick="hideConceptModal()" class="mt-6 px-6 py-2 bg-red-600 text-white font-semibold rounded-lg shadow-md hover:bg-red-700 float-right transition duration-300">
+                    닫기
+                </button>
+            </div>
+        </div>
+
+        <!-- 사용자 리뷰 시스템 (간단 시뮬레이션) -->
+        <footer class="mt-6 p-4 bg-white rounded-xl shadow-lg text-center text-gray-500 text-sm">
+            <p>직접적인 사용자 리뷰와 평가 시스템을 통한 의견 수렴 (시뮬레이션): 본 앱에 대한 피드백은 콘솔에 기록됩니다.</p>
+            <textarea id="user-review" class="w-full h-20 mt-2 p-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 text-sm" placeholder="학습 경험에 대한 리뷰나 의견을 남겨주세요."></textarea>
+            <button onclick="submitReview()" class="mt-2 px-4 py-1 text-sm bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition duration-150">
+                리뷰 제출 (Console Log)
+            </button>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript 로직 -->
+    <script>
+        // 시니어 개발자로서, 데이터 구조의 확장성과 유지보수성을 고려하여 형사소송법 사례 데이터를 정의합니다.
+        const cases = [
+            {
+                id: 1,
+                title: "긴급체포의 적법성 판단",
+                scenario: "당신은 변호사입니다. 의뢰인 A는 특수폭행 혐의로 48시간 전 길거리에서 경찰에게 '긴급체포' 되었습니다. 당시 A는 흉기를 소지하고 있었으나, 범행 후 도주하거나 증거를 인멸할 정황은 없었습니다. 경찰은 현행범으로 보기 어렵다고 판단, 긴급체포를 진행했습니다. 당신은 체포의 적법성을 다투고자 합니다.",
+                basicInfo: "사건: 특수폭행 혐의 (형법 제261조), 체포 일시: 2025년 12월 1일 15:00, 체포 장소: 서울 모처 길거리, 체포 방식: 긴급체포.",
+                background: "A는 당시 술에 취해 길거리에서 행인 B와 시비가 붙었고, 소지하고 있던 커터칼을 들고 위협했습니다. 주변 시민의 신고로 경찰이 출동했고, A는 순순히 체포에 응했습니다. A는 이전 범죄 전력이 없습니다.",
+                provisions: [
+                    "형사소송법 제200조의3 (긴급체포): ①검사 또는 사법경찰관은 사형, 무기 또는 장기 3년 이상의 징역이나 금고에 해당하는 죄를 범하였다고 의심할 만한 상당한 이유가 있고, 피의자가 증거를 인멸할 염려가 있거나 도망하거나 도망할 염려가 있는 때에는 영장 없이 피의자를 긴급체포할 수 있다.",
+                    "형사소송법 제200조의4 (긴급체포와 영장청구): 사법경찰관은 긴급체포 후 지체 없이 검사에게 승인 요청 및 구속영장 청구를 신청해야 하며, 구속영장을 발부받지 못하면 즉시 피의자를 석방해야 한다."
+                ],
+                question: "체포의 적법성을 다투기 위한 가장 강력한 법적 근거는 무엇이며, 다음 중 어떤 조치를 취해야 합니까?",
+                options: [
+                    { text: "긴급체포의 요건 중 '증거 인멸 및 도주의 염려'가 없었음을 주장하며 체포적부심사를 청구한다.", correct: true },
+                    { text: "흉기 소지가 있었으므로 체포의 적법성을 인정하고, 즉시 구속적부심사를 청구한다.", correct: false, reason: "체포의 적법성이 의심될 경우, 구속보다 체포 자체를 다투는 것이 우선입니다." },
+                    { text: "피의자 신문시 변호인의 참여를 요청하고, 신문 내용을 확보하는 데 집중한다.", correct: false, reason: "변호인 참여는 기본권이지만, 이 시나리오에서는 '체포의 적법성'이라는 긴급한 문제 해결이 가장 중요합니다." }
+                ],
+                interpretation: "긴급체포는 중대범죄의 혐의 외에도 '증거 인멸 또는 도주의 염려'라는 보충적 요건을 엄격히 요구합니다. A가 순순히 체포에 응했고, 도주 및 증거 인멸의 정황이 없었으므로 체포의 긴급성이 부족했을 가능성이 높습니다. 체포적부심사를 통해 긴급체포의 적법성을 다투는 것이 가장 효과적인 첫 번째 변호 전략입니다. (대법원 판례상 긴급체포 요건은 매우 엄격하게 해석됩니다.)",
+                expectedResult: "체포적부심사 결과, 긴급체포의 부적법성을 인정받아 석방될 가능성이 높습니다.",
+                concept: {
+                    title: "긴급체포와 현행범 체포의 차이점 및 적법성 요건",
+                    description: "긴급체포는 사형/무기 또는 장기 3년 이상의 중죄 혐의 및 도주/증거인멸의 염려가 있을 때 수사기관이 영장 없이 하는 체포입니다.\n\n반면, 현행범 체포는 범행 중이거나 범행 직후인 사람을 영장 없이 누구든지 체포하는 것으로, 혐의의 중대성 요건이 필요 없습니다.\n\n본 사례의 핵심은 '긴급성'과 '보충성' 요건 결여입니다. 긴급성이 인정되지 않으면 긴급체포는 위법합니다."
+                }
+            },
+            // 향후 확장성을 위해 다른 케이스를 여기에 추가할 수 있습니다.
+            {
+                id: 2,
+                title: "다음 케이스 준비 중",
+                scenario: "다음 사례는 '위법수집증거 배제법칙'을 다룰 예정입니다.",
+                basicInfo: "준비 중",
+                background: "준비 중",
+                provisions: ["준비 중"],
+                question: "다음 챌린지를 기대해주세요!",
+                options: [{ text: "학습 완료", correct: true }],
+                interpretation: "이것은 마지막 사건입니다. 모든 챌린지를 완료하셨습니다. 이제 다음 심화 단계로 나아갈 준비가 되었습니다. 변호사님의 문제 해결 능력 향상을 축하합니다!",
+                expectedResult: "성공적으로 모든 케이스 해결",
+                concept: {
+                    title: "학습 완료",
+                    description: "모든 기초 챌린지를 성공적으로 마쳤습니다. 계속해서 심화 학습을 진행해주세요."
+                }
+            }
+        ];
+
+        // 전역 상태 변수 정의
+        let currentCaseIndex = 0; // 현재 진행 중인 케이스 인덱스 (0부터 시작)
+        let successCount = 0;
+        const totalCases = cases.length - 1; // 실제 학습 케이스 수 (마지막 '준비 중' 케이스 제외)
+        let isCaseSolved = false; // 현재 케이스의 해결 여부
+
+        // DOM 요소 캐싱
+        const dom = {
+            gameStartView: document.getElementById('game-start-view'),
+            caseView: document.getElementById('case-view'),
+            feedbackView: document.getElementById('feedback-view'),
+            
+            // 케이스 정보
+            caseTitle: document.getElementById('case-title'),
+            caseBasicInfo: document.getElementById('case-basic-info'),
+            caseBackground: document.getElementById('case-background'),
+            caseScenario: document.getElementById('case-scenario'),
+            caseQuestion: document.getElementById('case-question'),
+            optionsContainer: document.getElementById('options-container'),
+            provisionsList: document.getElementById('provisions-list'),
+
+            // 해설 및 피드백
+            resultMessage: document.getElementById('result-message'),
+            caseInterpretation: document.getElementById('case-interpretation'),
+            caseExpectedResult: document.getElementById('case-expected-result'),
+
+            // 개념 및 진행 상황
+            conceptTitle: document.getElementById('concept-title'),
+            conceptDescription: document.getElementById('concept-description'),
+            showConceptBtn: document.getElementById('show-concept-btn'),
+            conceptModal: document.getElementById('concept-modal'),
+            modalConceptTitle: document.getElementById('modal-concept-title'),
+            modalConceptDescription: document.getElementById('modal-concept-description'),
+
+            // 진행 상황 업데이트
+            currentCaseIndexDisplay: document.getElementById('current-case-index'),
+            successCountDisplay: document.getElementById('success-count'),
+            feedbackMessage: document.getElementById('feedback-message')
+        };
+
+        /**
+         * 게임을 초기화하고 첫 번째 케이스를 로드합니다.
+         */
+        function startGame() {
+            console.log("게임 시작: 형사소송법 변호사 시뮬레이션 시작!");
+            currentCaseIndex = 0;
+            successCount = 0;
+            updateProgress();
+            
+            dom.gameStartView.classList.add('hidden');
+            dom.caseView.classList.remove('hidden');
+            dom.feedbackView.classList.add('hidden');
+            
+            loadCase(cases[currentCaseIndex]);
+        }
+
+        /**
+         * 주어진 케이스 데이터를 UI에 로드합니다.
+         * @param {Object} caseData - 로드할 케이스 데이터 객체
+         */
+        function loadCase(caseData) {
+            isCaseSolved = false;
+
+            // 1. 기본 정보 로드
+            dom.caseTitle.textContent = caseData.title;
+            dom.caseBasicInfo.textContent = caseData.basicInfo;
+            dom.caseBackground.textContent = caseData.background;
+            dom.caseScenario.textContent = caseData.scenario;
+            dom.caseQuestion.textContent = caseData.question;
+            
+            // 2. 개념 이해력 노트 업데이트
+            dom.conceptTitle.textContent = caseData.concept.title;
+            dom.conceptDescription.textContent = caseData.concept.description.substring(0, 50) + '...';
+            dom.showConceptBtn.classList.remove('hidden');
+
+            // 모달 내용 업데이트
+            dom.modalConceptTitle.textContent = caseData.concept.title;
+            dom.modalConceptDescription.textContent = caseData.concept.description;
+
+            // 3. 선택지 버튼 생성
+            dom.optionsContainer.innerHTML = '';
+            caseData.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = `${index + 1}. ${option.text}`;
+                button.className = 'w-full text-left p-3 md:p-4 bg-blue-600 text-white font-medium rounded-lg shadow-md hover:bg-blue-700 transition duration-300 transform hover:scale-[1.01]';
+                button.onclick = () => handleDecision(caseData.id, index);
+                dom.optionsContainer.appendChild(button);
+            });
+
+            // 4. 피드백 영역 숨기기
+            dom.feedbackView.classList.add('hidden');
+
+            updateProgress();
+        }
+
+        /**
+         * 플레이어의 결정을 처리하고 피드백을 표시합니다.
+         * @param {number} caseId - 현재 케이스 ID
+         * @param {number} optionIndex - 선택한 옵션의 인덱스
+         */
+        function handleDecision(caseId, optionIndex) {
+            if (isCaseSolved) return; // 이미 해결된 케이스는 중복 클릭 방지
+
+            const currentCase = cases.find(c => c.id === caseId);
+            const selectedOption = currentCase.options[optionIndex];
+
+            // 1. 정답 여부 판단
+            isCaseSolved = true;
+            let resultText = '';
+            let resultClass = '';
+            let feedbackMsg = '';
+            
+            if (selectedOption.correct) {
+                successCount++;
+                resultText = '✅ 정답입니다! 변호사님의 법적 추론이 정확했습니다.';
+                resultClass = 'bg-green-100 text-green-800 border border-green-400';
+                feedbackMsg = '훌륭합니다! 가장 핵심적인 쟁점을 정확히 파악하여 성공적으로 의뢰인을 변호했습니다.';
+            } else {
+                resultText = `❌ 오답입니다. 선택하신 조치(${selectedOption.text})는 법적 쟁점을 비켜갔습니다.`;
+                resultClass = 'bg-red-100 text-red-800 border border-red-400';
+                feedbackMsg = `선택한 조치에 대한 보충 설명: ${selectedOption.reason || '자세한 해설을 통해 올바른 법적 근거를 학습하세요.'}`;
+            }
+
+            // 2. 피드백 및 해설 UI 업데이트
+            dom.resultMessage.textContent = resultText;
+            dom.resultMessage.className = `text-xl font-semibold mb-4 p-4 rounded-lg ${resultClass}`;
+
+            dom.caseInterpretation.textContent = currentCase.interpretation;
+            dom.caseExpectedResult.textContent = currentCase.expectedResult;
+
+            // 법 조항 목록 생성
+            dom.provisionsList.innerHTML = '';
+            currentCase.provisions.forEach(prov => {
+                const li = document.createElement('li');
+                li.textContent = prov;
+                dom.provisionsList.appendChild(li);
+            });
+
+            // 3. 진행 상황 업데이트
+            updateProgress(feedbackMsg);
+
+            // 4. UI 전환
+            // 모든 버튼 비활성화 및 선택 결과 시각화
+            Array.from(dom.optionsContainer.children).forEach((btn, index) => {
+                btn.onclick = null; // 이벤트 리스너 제거
+                btn.classList.remove('bg-blue-600', 'hover:bg-blue-700', 'hover:scale-[1.01]');
+                btn.classList.add('cursor-not-allowed', 'shadow-none');
+                
+                if (currentCase.options[index].correct) {
+                    btn.classList.add('bg-green-500', 'font-bold'); // 정답 하이라이트
+                } else if (index === optionIndex) {
+                    btn.classList.add('bg-red-500', 'opacity-70'); // 오답 하이라이트
+                } else {
+                    btn.classList.add('bg-gray-400', 'opacity-50');
+                }
+            });
+
+            dom.feedbackView.classList.remove('hidden');
+            // 해설 영역으로 부드럽게 스크롤
+            dom.feedbackView.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        /**
+         * 다음 케이스로 이동하거나 학습 완료 메시지를 표시합니다.
+         */
+        function nextCase() {
+            currentCaseIndex++;
+
+            if (currentCaseIndex < cases.length) {
+                dom.feedbackView.classList.add('hidden');
+                dom.caseView.scrollIntoView({ behavior: 'smooth' });
+                loadCase(cases[currentCaseIndex]);
+            } else {
+                // 모든 케이스 완료
+                dom.caseView.classList.add('hidden');
+                dom.feedbackView.classList.add('hidden');
+                dom.gameStartView.classList.remove('hidden');
+                dom.gameStartView.innerHTML = `
+                    <h2 class="text-3xl font-bold text-green-700 mb-4">🏆 학습 완료! 🏆</h2>
+                    <p class="text-center text-gray-700 mb-8 text-lg">모든 ${totalCases}개의 핵심 법적 챌린지를 성공적으로 해결했습니다.</p>
+                    <div class="p-6 bg-green-50 rounded-lg shadow-inner">
+                        <p class="text-xl font-semibold text-gray-800">최종 성적:</p>
+                        <p class="text-2xl font-extrabold text-green-600 mt-2">${totalCases}개 중 ${successCount}개 정답</p>
+                    </div>
+                    <button onclick="startGame()" class="mt-8 px-8 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-300">
+                        처음부터 다시 시작하기
+                    </button>
+                `;
+                console.log("학습 완료. 최종 성적:", successCount, "/", totalCases);
+            }
+        }
+
+        /**
+         * 학습 진행 상황 UI를 업데이트합니다.
+         * @param {string} customFeedback - 맞춤형 피드백 메시지 (선택 사항)
+         */
+        function updateProgress(customFeedback = '사건을 해결하면 맞춤 피드백이 업데이트됩니다.') {
+            dom.currentCaseIndexDisplay.textContent = currentCaseIndex + 1;
+            dom.successCountDisplay.textContent = successCount;
+            dom.feedbackMessage.textContent = customFeedback;
+
+            // 맞춤 피드백 로직 시뮬레이션
+            if (currentCaseIndex > 0 && customFeedback !== '사건을 해결하면 맞춤 피드백이 업데이트됩니다.') {
+                const score = successCount / currentCaseIndex;
+                let personalizedMsg = '';
+                if (score === 1) {
+                    personalizedMsg = "완벽합니다! 일관되게 주요 쟁점을 놓치지 않고 있습니다. 심화 사례로 난이도를 올려보세요.";
+                } else if (score >= 0.7) {
+                    personalizedMsg = "아주 좋습니다. 실수가 발생한 부분만 복습한다면 완벽한 변호사가 될 수 있습니다.";
+                } else {
+                    personalizedMsg = "개념 이해 노트와 해설을 꼼꼼히 복습하세요. 기초 개념을 확실히 다질 필요가 있습니다.";
+                }
+                dom.feedbackMessage.textContent = personalizedMsg;
+                dom.feedbackMessage.classList.remove('text-red-500');
+                dom.feedbackMessage.classList.add('text-blue-600', 'font-semibold');
+            } else {
+                 dom.feedbackMessage.classList.remove('text-blue-600', 'font-semibold');
+                 dom.feedbackMessage.classList.add('text-red-500');
+            }
+        }
+
+        /**
+         * 개념 이해 모달을 표시합니다. (Alert 대신 사용)
+         */
+        function showConcept() {
+            dom.conceptModal.classList.remove('hidden');
+            dom.conceptModal.classList.add('flex');
+            console.log("핵심 개념 노트 표시:", dom.modalConceptTitle.textContent);
+        }
+
+        /**
+         * 개념 이해 모달을 숨깁니다.
+         */
+        function hideConceptModal() {
+            dom.conceptModal.classList.add('hidden');
+            dom.conceptModal.classList.remove('flex');
+        }
+
+        /**
+         * 사용자 리뷰를 콘솔에 기록합니다.
+         */
+        function submitReview() {
+            const reviewText = document.getElementById('user-review').value.trim();
+            if (reviewText) {
+                console.log("--- 사용자 리뷰 제출 (평가 시스템 시뮬레이션) ---");
+                console.log(`[리뷰]: ${reviewText}`);
+                console.log("-------------------------------------------------");
+                document.getElementById('user-review').value = '리뷰가 제출되었습니다. 감사합니다!';
+                setTimeout(() => {
+                    document.getElementById('user-review').value = '';
+                }, 2000);
+            } else {
+                console.warn("리뷰 내용이 비어있습니다.");
+            }
+        }
+
+        // 초기 시작 시, HTML이 로드된 후 시작 화면을 설정합니다.
+        window.onload = () => {
+             // onresize 이벤트에 반응형 로직이 필요하면 여기에 추가할 수 있지만, Tailwind가 대부분 처리합니다.
+             dom.currentCaseIndexDisplay.textContent = '0';
+             dom.successCountDisplay.textContent = '0';
+        };
+
+        // Esc 키를 누르면 모달 닫기 기능 추가 (사용자 경험 개선)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && dom.conceptModal.classList.contains('flex')) {
+                hideConceptModal();
+            }
+        });
+
+    </script>
+</body>
+</html>
